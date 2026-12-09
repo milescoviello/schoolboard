@@ -252,7 +252,7 @@ def on_day(conn, day_start_utc, day_end_utc, include_done=True):
 def completed(conn, limit=40):
     """What has actually been finished — the past the board never showed.
 
-    Undated things of his own too: ticked, they used to vanish from "Mine"
+    Undated things of the student's own too: ticked, they used to vanish from "Mine"
     with nowhere to reopen them."""
     holes = ",".join("?" * len(NON_WORK_KINDS))
     return conn.execute(
@@ -284,7 +284,7 @@ def personal(conn, include_done=False, limit=40):
     """Items he added himself.
 
     The board otherwise only knows what instructors put in Canvas, and CS 1800
-    runs its announcements through Discord — so a real part of his term can
+    runs its announcements through Discord — so a real part of a term can
     never arrive automatically.
     """
     clause = "" if include_done else " AND done=0"

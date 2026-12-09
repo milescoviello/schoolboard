@@ -21,7 +21,7 @@ def cmd_sync(args):
 def cmd_today(args):
     cfg = config.load_config()
     schedule = config.load_schedule()
-    tz = timetable.tzinfo(cfg["timezone"])
+    tz = timetable.tzinfo(config.timezone_name(cfg))
     now = datetime.now(tz)
     print(now.strftime("%A %B %-d, %Y — %-I:%M %p %Z"))
     meetings = timetable.meetings_on(schedule, now.date(), tz)
@@ -92,7 +92,7 @@ def cmd_sites(args):
     _, note, _ = coursesite.refresh(cfg.get("course_sites"))
     print(note)
     # Campus date, not the host's: from 9 pm Pacific the host is already on tomorrow.
-    today = datetime.now(timetable.tzinfo(cfg["timezone"])).date()
+    today = datetime.now(timetable.tzinfo(config.timezone_name(cfg))).date()
     for entry in coursesite.entries_for(today):
         print(f"  today: {entry['course']} {entry['kind']} {entry['label']} {entry['url'] or ''}")
     return 0
@@ -104,7 +104,7 @@ def cmd_meals(args):
     if not settings.get("location_id"):
         print("no dining hall configured (dining.location_id in config.json)")
         return 1
-    now = datetime.now(timetable.tzinfo(cfg["timezone"]))
+    now = datetime.now(timetable.tzinfo(config.timezone_name(cfg)))
     data, note, _ = dining.refresh(settings, now.date())
     print(f"{settings.get('name') or 'dining'}: {note}")
     pick = dining.current(data, now, settings)
@@ -180,7 +180,7 @@ def cmd_set_password(args):
 def cmd_status(args):
     cfg = config.load_config()
     conn = store.connect()
-    tz = timetable.tzinfo(cfg["timezone"])
+    tz = timetable.tzinfo(config.timezone_name(cfg))
     print(f"timezone     {cfg['timezone']}  (now {datetime.now(tz).strftime('%-I:%M %p %Z')})")
     print(f"host clock   {datetime.now().astimezone().strftime('%-I:%M %p %Z')}")
     print(f"canvas       {'connected' if cfg['canvas']['token'] else 'NOT connected'}  {cfg['canvas']['base_url']}")

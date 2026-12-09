@@ -1,6 +1,6 @@
 """HTML rendering.
 
-Built around the three things that actually exist in his day, in order of how
+Built around the three things that actually exist in a student's day, in order of how
 often he needs them:
 
   1. the next thing  — one sentence, the largest element on the page
@@ -22,8 +22,8 @@ Everything animated is opacity or transform only, so the 2009 GeForce 9400 in
 the Mac mini can composite it, and all of it is disabled under
 prefers-reduced-motion.
 
-Type leads with -apple-system so it renders natively on his phone, which is the
-primary device now, and falls back to Cantarell on the mini.
+Type leads with -apple-system so it renders natively on a phone, the primary device,
+and falls back to Cantarell on the board machine.
 
 Every time is computed in campus time, never the host clock, which is wrong.
 """
@@ -1233,7 +1233,7 @@ def page(schedule, now, tz, tasks, anns, sync_note, canvas_ready, refresh=60, ma
     span = (f'{monday.strftime("%-d %b")} &ndash; '
             f'{(monday + timedelta(days=4)).strftime("%-d %b")}')
 
-    # The note goes above the list, not in place of it: work of his own and
+    # The note goes above the list, not in place of it: the student's own work and
     # deadlines said in class only ever appear here, and with no token they
     # used to vanish with no trace anywhere on the page.
     work = "" if canvas_ready else (

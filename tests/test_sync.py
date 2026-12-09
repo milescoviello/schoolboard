@@ -58,7 +58,7 @@ class UpcomingTest(StoreTest):
         self.assertIn("canvas:assignment:tonight", ids)
 
     def test_workload_is_by_campus_date(self):
-        # 11:59 pm Tuesday in Oakland is Wednesday in UTC.
+        # 11:59 pm Tuesday Pacific time is Wednesday in UTC.
         store.upsert_items(self.conn, [item("canvas:assignment:1", "2026-09-30T06:59:59Z")])
         self.assertEqual(store.workload(self.conn, LA), {"2026-09-29": (1, 0)})
 

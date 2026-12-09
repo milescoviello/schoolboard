@@ -69,13 +69,13 @@ def _source(parts, name, fn):
 
 
 def _sync(cfg, schedule):
-    tz = timetable.tzinfo(cfg["timezone"])
+    tz = timetable.tzinfo(config.timezone_name(cfg))
     conn = store.connect()
     parts = []
 
     def canvas_part():
         token = cfg["canvas"]["token"]
-        if not token:
+        if not (token and cfg["canvas"]["base_url"]):
             return "Canvas not connected"
         now = datetime.now(timezone.utc)
         try:
@@ -231,7 +231,7 @@ def _meals_card(settings, now, meal):
 def build_page(week=None, focus_day=None, public=False, meal=None):
     cfg = config.load_config()
     schedule = config.load_schedule()
-    tz = timetable.tzinfo(cfg["timezone"])
+    tz = timetable.tzinfo(config.timezone_name(cfg))
     now = datetime.now(tz)
     conn = store.connect()
     try:
@@ -259,21 +259,21 @@ def build_page(week=None, focus_day=None, public=False, meal=None):
                        focus_day=focus_day, personal=personal, sources=sources, meals=meals,
                        walk_minutes=cfg.get("walk_minutes", 0),
                        theme=cfg.get("theme", "light"),
-                       canvas_ready=bool(cfg["canvas"]["token"]),
+                       canvas_ready=bool(cfg["canvas"]["token"] and cfg["canvas"]["base_url"]),
                        refresh=cfg["refresh_seconds"], sign_out=public)
 
 
 def next_meeting(cfg=None, schedule=None, now=None):
     """The next meeting to walk to, as data rather than HTML.
 
-    Polled by dormbot on .148 for its leave-by nudge. It reuses the board's own
+    Polled by a chat bot for its leave-by nudge. It reuses the board's own
     timetable logic and `walk_minutes`, so the nudge and the page's "Leave by"
     line can never disagree. `leave_by` is given for later days too; deciding
     whether a meeting is today is the caller's job.
     """
     cfg = cfg or config.load_config()
     schedule = schedule or config.load_schedule()
-    tz = timetable.tzinfo(cfg["timezone"])
+    tz = timetable.tzinfo(config.timezone_name(cfg))
     now = now or datetime.now(tz)
     _, nxt = timetable.current_and_next(schedule, now, tz)
     walk = int(cfg.get("walk_minutes") or 0)
@@ -292,13 +292,13 @@ def next_meeting(cfg=None, schedule=None, now=None):
 def due_items(cfg=None, now=None):
     """The "Due soon" column as data rather than HTML.
 
-    Polled by dormbot on .148 to answer "hermes, what's due". Same rows and the
+    Polled by a chat bot to answer "hermes, what's due". Same rows and the
     same horizon as render.render_tasks (store.upcoming + cfg["due_soon_days"]),
     so the voice answer and the page can never disagree. Times are in the
     config timezone, never the host's.
     """
     cfg = cfg or config.load_config()
-    tz = timetable.tzinfo(cfg["timezone"])
+    tz = timetable.tzinfo(config.timezone_name(cfg))
     now = now or datetime.now(tz)
     horizon = int(cfg.get("due_soon_days", 10))
     cutoff = now + timedelta(days=horizon)
@@ -329,10 +329,10 @@ def work_items(course=None, days=14, cfg=None, now=None):
     Descriptions are fetched from Canvas on demand and cached in meta for a few
     hours, so asking again doesn't hit Canvas."""
     cfg = cfg or config.load_config()
-    tz = timetable.tzinfo(cfg["timezone"])
+    tz = timetable.tzinfo(config.timezone_name(cfg))
     now = now or datetime.now(tz)
     start, end = now - timedelta(days=3), now + timedelta(days=days)
-    token = cfg["canvas"]["token"]
+    token = cfg["canvas"]["token"] if cfg["canvas"]["base_url"] else ""
     items = []
     conn = store.connect()
     try:
@@ -506,7 +506,7 @@ class Handler(BaseHTTPRequestHandler):
     def _same_origin(self):
         """No POST from another site's page. SameSite covers the public
         listener's cookie, but the trusted one has no cookie to protect: a page
-        open in a browser on the mini or the tailnet could POST /done to it."""
+        open in a browser on the board machine or the tailnet could POST /done to it."""
         site = self.headers.get("Sec-Fetch-Site")
         if site is not None:     # every current browser; says it directly
             return site in ("same-origin", "none")
@@ -529,7 +529,7 @@ class Handler(BaseHTTPRequestHandler):
         key = self._client()
         if not stored:
             self._send(render.login_page(error="No password is set yet: run `schoolboard set-password` "
-                                               "on the mini."), status=503)
+                                               "on the board machine."), status=503)
             return
         if not THROTTLE.admit(key):
             self._send(render.login_page(retry_after=THROTTLE.window), status=429)
@@ -589,7 +589,7 @@ class Handler(BaseHTTPRequestHandler):
                 if raw_due:
                     try:
                         cfg = config.load_config()
-                        tz = timetable.tzinfo(cfg["timezone"])
+                        tz = timetable.tzinfo(config.timezone_name(cfg))
                         local = datetime.fromisoformat(raw_due).replace(
                             hour=23, minute=59, tzinfo=tz)
                         due_utc = local.astimezone(timezone.utc).isoformat()
@@ -764,7 +764,7 @@ def notify_once(cfg=None, schedule=None, force=False):
     """One notification pass. Cheap enough to run every minute."""
     cfg = cfg or config.load_config()
     schedule = schedule or config.load_schedule()
-    tz = timetable.tzinfo(cfg["timezone"])
+    tz = timetable.tzinfo(config.timezone_name(cfg))
     conn = store.connect()
     try:
         return notify.tick(conn, schedule, cfg, datetime.now(tz), tz, force=force)

@@ -1,62 +1,80 @@
 # schoolboard
 
-A glanceable school board for the Mac mini at my Northeastern Oakland dorm:
-today's classes, what's due, and course mail on one page.
+A glanceable school board: today's classes, what's due, course mail and the dining hall's menu on one page, built for
+a phone and an always-on screen.
 
-Runs on a 2009 Core2Duo with 3.6 GB of RAM, so it is **stdlib-only** — no pip
-packages, no JS framework, no webfonts. That CPU is x86-64-v1, which means every
-dependency avoided is a wheel that cannot fail to build.
+It runs on very old hardware (a 2009 Core 2 Duo, x86-64-v1, 3.6 GB of RAM), so it is **standard library only**: no
+pip packages, no JS framework, no webfonts. Every dependency avoided is a wheel that cannot fail to build.
 
 ## Running it
 
 ```
-schoolboard serve      # the web board (sysvinit service on the mini)
+schoolboard serve      # the web board
 schoolboard today      # today's classes in the terminal
-schoolboard sync       # pull Canvas + ingest mail now
+schoolboard sync       # pull Canvas and ingest mail now
 schoolboard status     # config, sync state, and both clocks
 schoolboard meals      # the dining hall's menu, fetched now
 schoolboard connect --token-file FILE    # add a Canvas token
 ```
 
-Listens on `127.0.0.1` and the tailnet address only — never `0.0.0.0`, because
-the dorm /19 passes unicast between clients.
+It listens on `127.0.0.1` and the tailnet address only, never `0.0.0.0`: shared networks pass unicast between
+clients. A second localhost-only port serves a tunnel with password login.
+
+## Configuration
+
+Two files, neither committed:
+
+- `schedule.json`: the term timetable, term dates, no-class days and timezone. Start from `schedule.example.json`.
+- `config.json`: tokens and site settings, merged over the defaults in `schoolboard/config.py`. Only changed keys are
+  written back.
+
+| Key | What | Off when |
+|---|---|---|
+| `canvas.base_url`, `canvas.token` | the school's Canvas and a personal access token | either is empty |
+| `course_sites` | `[{"course": "CS 1000", "url": ...}]`, public course pages for prep material | empty |
+| `dining.site_id`, `dining.location_id`, `dining.name`, `dining.url` | a Dine On Campus hall | `location_id` is empty |
+| `ics_feeds` | published calendar `.ics` URLs | empty |
+| `notify.telegram_env` | KEY=value file with `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` | `notify.enabled` is false |
+| `timezone` | the campus timezone | empty = `schedule.json`'s, else UTC |
 
 ## Where the data comes from
 
 | Source | Freshness | Notes |
 |---|---|---|
-| Class timetable | static | `schedule.json`, transcribed from Student Hub |
+| Class timetable | static | `schedule.json` |
 | Canvas | 15 min | assignments, quizzes, discussions, announcements |
 | Course mail | 30 min | pushed from another host; see below |
-| Academic calendar | static | NU University-Wide Academic Calendar 2026–27 |
-| Dining hall | 3 h | Founders Commons menus, three days ahead, from Dine On Campus |
+| Course sites | 6 h | the public page's prep material for each class |
+| Dining hall | 3 h | three days of menus from Dine On Campus |
 
-**Canvas** uses a personal access token. Student Hub sits behind SSO + Duo, and
-scraping a push-MFA login is fragile in a way a token is not.
+**Canvas** uses a personal access token: scraping an SSO login with push MFA is fragile in a way a token is not.
 
-**Dining** is the JSON behind nudining.com/dining, which needs no login. It
-gives each day's meals but no meal times, only the hall's opening hours, so
-when the board moves from breakfast to lunch to dinner is `dining.meal_from`
-in config: a guess, and never shown as the hall's time.
+**Dining** is the JSON behind a Dine On Campus page, which needs no login. It lists each day's meals but no meal
+times, only opening hours, so when the board moves from breakfast to lunch to dinner is `dining.meal_from`: a guess,
+never shown as the hall's time.
 
-**Mail** is Microsoft Graph, but the OAuth credentials live on another host and
-stay there — a Graph refresh token rotates on every refresh, so two clients
-using one will invalidate each other. That host runs `schoolboard-mail-push`,
-which exports recent metadata and drops `mail.json` here. Relevance is decided
-on this side, against `schedule.json`, so it tunes without touching the other
-machine.
+**Mail** comes from Microsoft Graph, but the OAuth credentials stay on another host: a Graph refresh token rotates on
+every refresh, so two clients sharing one invalidate each other. That host runs `schoolboard-mail-push`, which exports
+recent metadata and drops `mail.json` here. Relevance is decided on this side against `schedule.json`.
 
-## Two things it is deliberately careful about
+## Two things it is careful about
 
-**The host clock is wrong.** The mini is set to `America/New_York` while sitting
-in Oakland. Every time on the board is computed in the campus timezone from
-config; `schoolboard status` prints both so the drift is visible.
+**The host clock can be wrong.** Every time on the board is computed in the configured campus timezone, never the
+host's; `schoolboard status` prints both so drift is visible.
 
-**An arrival time is not a deadline.** Announcements and mail carry a timestamp,
-but it is when they showed up, not when anything is owed. `store.NON_WORK_KINDS`
-keeps them out of "Due soon" — conflating the two renders every announcement as
-overdue.
+**An arrival time is not a deadline.** Announcements and mail carry a timestamp, but it is when they showed up, not
+when anything is owed. `store.NON_WORK_KINDS` keeps them out of "Due soon"; otherwise every announcement would render
+as overdue.
+
+## Checks
+
+```
+./check.sh             # unit tests; plus selftest.py when schedule.json exists
+```
+
+`selftest.py` renders the board across a matrix of times, dates and data states, because a page that changes with
+the clock has to be tested against a clock that moves. CI runs `check.sh` on every pull request.
 
 ## Not in git
 
-`config.json` (Canvas token), `mail.json` (real mail) and `*.db` are ignored.
+`config.json` (tokens), `schedule.json`, `mail.json` (real mail), caches and `*.db` are ignored.

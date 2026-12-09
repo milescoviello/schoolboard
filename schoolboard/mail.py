@@ -1,6 +1,6 @@
 """Mail collector.
 
-Reads `mail.json`, pushed here by `schoolboard-mail-push` on .148 (which owns the
+Reads `mail.json`, pushed here by `schoolboard-mail-push` on another host (which owns the
 Microsoft Graph OAuth credentials). Filtering happens on this side, against
 schedule.json, so the relevance rules can be tuned without touching that host.
 
