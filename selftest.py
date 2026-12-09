@@ -44,7 +44,7 @@ def check(label, fn):
 
 def sample_rows(now):
     """Invented work around `now`, so every sweep renders real task rows: overdue,
-    tonight, tomorrow, later this week, past the horizon, one of his own, one
+    tonight, tomorrow, later this week, past the horizon, one of the student's own, one
     said in class, and a link that must not be followed. The repo is public,
     so none of it is real."""
     def at(delta, **extra):
@@ -87,7 +87,7 @@ def tasks_at(conn, now, tz):
 
 
 def check_json(label, fn):
-    """/next.json is read by a program (dormbot on .148), so check its shape."""
+    """/next.json is read by a program (a chat bot), so check its shape."""
     try:
         body = fn()
         json.dumps(body)
@@ -110,7 +110,7 @@ def check_json(label, fn):
 
 
 def check_due(label, fn):
-    """/due.json is read by dormbot too; its shape is a contract."""
+    """/due.json is read by the bot too; its shape is a contract."""
     try:
         body = fn()
         json.dumps(body)
@@ -179,7 +179,7 @@ def main():
                           schedule, n, tz, tasks, "", "t", True, workload=workload,
                           personal=personal, sources=sources, walk_minutes=w, theme=t))
 
-    # The JSON dormbot polls for its leave-by nudge, across the same days.
+    # The JSON the bot polls for its leave-by nudge, across the same days.
     from schoolboard import server  # noqa: E402
     for day in days:
         for hour in (7, 13, 23):

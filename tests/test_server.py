@@ -198,7 +198,9 @@ class PageTest(PublicTest):
 
 
 class TrustedPageTest(ServerTest):
-    cfg = PageTest.cfg
+    # The dining card needs a hall; the defaults leave it off.
+    cfg = dict(PageTest.cfg, dining=dict(config.DEFAULTS["dining"], name="Test Hall", site_id="site",
+                                         location_id="hall", url="https://example.edu/dining"))
 
     def setUp(self):
         super().setUp()

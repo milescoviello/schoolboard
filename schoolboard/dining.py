@@ -1,8 +1,7 @@
 """Dining hall menus.
 
-Founders Commons, the all-you-care-to-eat hall on the Oakland campus, publishes
-its menus through Dine On Campus: nudining.com/dining is a script-drawn page
-over a JSON API that needs no login. Menus go up about a month ahead and are
+Many campus dining halls publish their menus through Dine On Campus: the
+school's dining page is script-drawn over a JSON API that needs no login. Menus go up about a month ahead and are
 edited on the day, so today and the next two days are fetched every few hours.
 
 Three things about the API shape everything here:

@@ -3,9 +3,9 @@
 A board you have to remember to check is a board that tells you what you already
 knew. This turns it into something that speaks first.
 
-Delivery is Telegram, reusing the bot credentials the disc burner already put on
-this machine (`~/discburn/webhook.env`). The home ntfy server is not an option
-from campus — 192.168.1.240 is unreachable from the dorm network.
+Delivery is Telegram: the bot token and chat id come from a KEY=value file
+(`notify.telegram_env` in config.json, `~/.config/schoolboard/telegram.env` by
+default), so the board needs no route to any other notification server.
 
 Every rule is deduplicated through the `notifications` table, and the first run
 primes that table without sending, so enabling this does not fire a backlog at
@@ -20,11 +20,11 @@ from pathlib import Path
 
 from . import lectures, store, timetable
 
-TELEGRAM_ENV = Path.home() / "discburn" / "webhook.env"
+TELEGRAM_ENV = Path.home() / ".config" / "schoolboard" / "telegram.env"
 
 
 def read_env(path=None):
-    """Parse the KEY=value file the disc burner already maintains."""
+    """Parse the KEY=value file with the Telegram credentials."""
     path = Path(path).expanduser() if path else TELEGRAM_ENV
     out = {}
     if not path.exists():

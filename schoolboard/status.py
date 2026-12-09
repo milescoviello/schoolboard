@@ -70,7 +70,7 @@ def sources(cfg, conn, get_meta):
         "age": mail_age,
         # Pushed from another host every 30 min, and that host has been flaky.
         "stale": mail_age is None or mail_age > 3 * 3600,
-        "note": "pushed from .148" if mail_age is None else "",
+        "note": "pushed from the mail host" if mail_age is None else "",
     })
 
     site_age = _age_seconds(_file_stamp("coursesite.json", "fetched_at"))

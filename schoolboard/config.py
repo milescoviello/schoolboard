@@ -14,46 +14,43 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULTS = {
     "port": 8888,
     "bind": "127.0.0.1",
-    # Also listen on the tailnet address, so phone/laptop reach it by name or IP.
-    # Never 0.0.0.0: the dorm /19 passes unicast between clients.
+    # Also listen on the tailnet address, so other devices reach it by name or IP.
+    # Never 0.0.0.0: shared networks pass unicast between clients.
     "bind_tailnet": True,
     # Second listener, localhost-only, that cloudflared alone talks to. Auth is
     # decided by which socket accepted the connection — a listening socket is a
     # fact, a forwarded-for header is only a claim.
     "public_port": 8889,
     "auth": {"password_hash": "", "session_secret": ""},
-    # Never inherit the host clock. The mini has been sitting on America/New_York
-    # while physically in Oakland, which is exactly how you miss a class.
-    "timezone": "America/Los_Angeles",
+    # Never inherit the host clock: a host set to the wrong zone shifts every class.
+    # Empty = the timezone in schedule.json.
+    "timezone": "",
     "refresh_seconds": 60,
     "sync_minutes": 15,
     "due_soon_days": 10,
-    # Minutes to allow for getting to the next class. Oakland is small but
-    # Natural Science to CPM is still a walk.
+    # Minutes to allow for getting to the next class.
     "walk_minutes": 10,
-    # "light" or "auto". Light by default because he asked for a light theme;
-    # "auto" adds a dark variant that follows the device at night.
+    # "light" or "auto"; "auto" adds a dark variant that follows the device at night.
     "theme": "light",
-    "canvas": {"base_url": "https://northeastern.instructure.com", "token": ""},
+    # The school's Canvas, e.g. https://school.instructure.com. Empty = Canvas off.
+    "canvas": {"base_url": "", "token": ""},
     # Public course sites. The only source for per-class prep material — Canvas
     # has the assignment, the site has what to read before Thursday.
-    "course_sites": [
-        {"course": "CS 2000", "url": "https://neu-pdi.github.io/cs2000-public-resources/"},
-    ],
+    # [{"course": "CS 1000", "url": "https://..."}]
+    "course_sites": [],
     "course_site_refresh_hours": 6,
-    # The dining hall's menus, from Dine On Campus (behind nudining.com/dining).
-    # Founders Commons is the all-you-care-to-eat hall; an empty location_id
-    # turns this off.
+    # A dining hall's menus from Dine On Campus: the site and location ids from
+    # the JSON behind the school's dining page. An empty location_id turns this off.
     "dining": {
-        "name": "Founders Commons",
-        "site_id": "634871aec625af01227663fe",
-        "location_id": "63bc7c60c625afd618b45a98",
-        "url": "https://nudining.com/dining/whats-on-the-menu/founders-commons",
+        "name": "",
+        "site_id": "",
+        "location_id": "",
+        "url": "",
         "days": 3,
         "refresh_hours": 3,
-        # The hall is open straight through and publishes no meal times, so
-        # these are when the board moves on to the next meal: guesses, never
-        # shown as the hall's times.
+        # Dine On Campus publishes opening hours but no meal times, so these are
+        # when the board moves on to the next meal: guesses, never shown as the
+        # hall's times.
         "meal_from": {"lunch": "10:30", "dinner": "16:30"},
         # Badges worth a mark beside a dish; the first that matches is shown.
         "marks": {"Vegan": "vg", "Vegetarian": "v"},
@@ -64,15 +61,14 @@ DEFAULTS = {
     # scribe's phone library (listening copies + pages), pushed here by the laptop
     # and served at /lectures/. Audio: never in the vault, never public without login.
     "scribe_pod": "~/scribe-pod",
-    # Graph calendar is blocked at the NU tenant (403, and consent is refused),
-    # so calendars arrive as published .ics URLs instead. Outlook: Settings >
+    # Calendars arrive as published .ics URLs (school tenants often refuse Graph
+    # calendar consent). Outlook: Settings >
     # Calendar > Shared calendars > Publish a calendar > ICS link.
     "ics_feeds": [],
     "notify": {
         "enabled": True,
-        # Reuses the bot the disc burner already set up. Home ntfy (.240) is
-        # unreachable from the dorm network, so Telegram is the only path out.
-        "telegram_env": "~/discburn/webhook.env",
+        # KEY=value file with TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID.
+        "telegram_env": "~/.config/schoolboard/telegram.env",
         "class_lead_minutes": 15,
         "due_thresholds_hours": [24, 3],
         "digest_hour": 8,
@@ -145,6 +141,7 @@ def load_schedule():
     return json.loads((ROOT / "schedule.json").read_text())
 
 
-def timezone_name():
-    cfg = load_config()
-    return cfg.get("timezone") or load_schedule().get("timezone") or "America/Los_Angeles"
+def timezone_name(cfg=None):
+    """config.json's timezone, else schedule.json's, else UTC. Never the host clock's."""
+    cfg = cfg if cfg is not None else load_config()
+    return cfg.get("timezone") or load_schedule().get("timezone") or "UTC"

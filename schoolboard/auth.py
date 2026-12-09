@@ -2,7 +2,7 @@
 
 The board is reached three ways, and they do not deserve the same treatment:
 
-  * localhost — the mini's own screen
+  * localhost — the board machine's own screen
   * the tailnet — devices Tailscale has already authenticated
   * the Cloudflare tunnel — the open internet
 
