@@ -78,3 +78,5 @@ the clock has to be tested against a clock that moves. CI runs `check.sh` on eve
 ## Not in git
 
 `config.json` (tokens), `schedule.json`, `mail.json` (real mail), caches and `*.db` are ignored.
+
+More projects: [milescoviello.com](https://milescoviello.com)
