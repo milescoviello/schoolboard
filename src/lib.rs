@@ -4,7 +4,7 @@ pub mod canvas;
 pub mod config;
 pub mod coursesite;
 pub mod dining;
-mod http;
+pub mod http;
 pub mod ics;
 pub mod lectures;
 pub mod mail;
