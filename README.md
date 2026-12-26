@@ -3,19 +3,23 @@
 A glanceable school board: today's classes, what's due, course mail and the dining hall's menu on one page, built for
 a phone and an always-on screen.
 
-It runs on very old hardware (a 2009 Core 2 Duo, x86-64-v1, 3.6 GB of RAM), so it is **standard library only**: no
-pip packages, no JS framework, no webfonts. Every dependency avoided is a wheel that cannot fail to build.
+One Rust binary that runs on very old hardware (a 2009 Core 2 Duo, 3.6 GB of RAM): no runtime to install, no JS
+framework, no webfonts.
 
 ## Running it
 
 ```
+cargo build --release  # target/release/schoolboard
 schoolboard serve      # the web board
 schoolboard today      # today's classes in the terminal
 schoolboard sync       # pull Canvas and ingest mail now
-schoolboard status     # config, sync state, and both clocks
+schoolboard status     # config and sync state
 schoolboard meals      # the dining hall's menu, fetched now
+schoolboard selftest   # render the page across the whole term
 schoolboard connect --token-file FILE    # add a Canvas token
 ```
+
+Run it without arguments for every command. It keeps its files in `~/schoolboard`, or in `SCHOOLBOARD_DIR`.
 
 It listens on `127.0.0.1` and the tailnet address only, never `0.0.0.0`: shared networks pass unicast between
 clients. A second localhost-only port serves a tunnel with password login.
@@ -25,8 +29,7 @@ clients. A second localhost-only port serves a tunnel with password login.
 Two files, neither committed:
 
 - `schedule.json`: the term timetable, term dates, no-class days and timezone. Start from `schedule.example.json`.
-- `config.json`: tokens and site settings, merged over the defaults in `schoolboard/config.py`. Only changed keys are
-  written back.
+- `config.json`: tokens and site settings, over the defaults in `src/config.rs`.
 
 | Key | What | Off when |
 |---|---|---|
@@ -60,20 +63,17 @@ recent metadata and drops `mail.json` here. Relevance is decided on this side ag
 ## Two things it is careful about
 
 **The host clock can be wrong.** Every time on the board is computed in the configured campus timezone, never the
-host's; `schoolboard status` prints both so drift is visible.
+host's.
 
 **An arrival time is not a deadline.** Announcements and mail carry a timestamp, but it is when they showed up, not
-when anything is owed. `store.NON_WORK_KINDS` keeps them out of "Due soon"; otherwise every announcement would render
+when anything is owed. `store::NOT_WORK` keeps them out of "Due soon"; otherwise every announcement would render
 as overdue.
 
 ## Checks
 
-```
-./check.sh             # unit tests; plus selftest.py when schedule.json exists
-```
-
-`selftest.py` renders the board across a matrix of times, dates and data states, because a page that changes with
-the clock has to be tested against a clock that moves. CI runs `check.sh` on every pull request.
+`./check.sh` runs rustfmt, clippy and the tests, and CI runs it on every pull request. The main test starts the board on
+invented data and, through `selftest`, renders it across every day of the term at different hours: a page that changes
+with the clock has to be tested against a clock that moves.
 
 ## Not in git
 

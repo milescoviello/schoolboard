@@ -1,12 +1,10 @@
+target/
 config.json
 .config.json.tmp
-*.lock
+sync.lock
 *.db
 *.db-wal
 *.db-shm
-__pycache__/
-*.pyc
-.venv/
 mail.json
 mail.json.tmp
 mail-dropped.log
