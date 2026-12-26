@@ -1,0 +1,317 @@
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F3F4F6; --card:#FFFFFF; --sunk:#F8F9FA;
+  --ink:#191D24; --ink2:#464F5B; --mut:#8A929E;
+  --line:#E7E9ED; --hair:#F0F1F4; --past:#CBD2DA;
+  --live:#2C6E63; --live-bg:#E4F0EE;
+  --due:#A2621C; --late:#AC3646;
+  --c0:#2F62C4; --c0b:#E9EEFB; --c1:#7042B8; --c1b:#F1EAFA;
+  --c2:#AF3A72; --c2b:#FBEAF2; --c3:#3B7A31; --c3b:#EAF4E8;
+  --c4:#12707A; --c4b:#E5F1F2; --c5:#8C5A22; --c5b:#F7EFE4;
+  --c6:#454FA0; --c6b:#EBEDF8;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Cantarell,"Noto Sans","DejaVu Sans",sans-serif;
+  --r:16px; --r2:11px;
+  --shadow:0 1px 2px rgba(20,26,38,.05), 0 6px 18px -6px rgba(20,26,38,.10);
+  --pad:18px;
+}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;
+     line-height:1.45;padding:0 var(--pad) 64px;
+     -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+/* Clear of the notch in landscape and the home bar, on the phone's home-screen
+   app (viewport-fit=cover). A browser without env() keeps the line above. */
+body{padding:env(safe-area-inset-top) max(var(--pad),env(safe-area-inset-right))
+     calc(64px + env(safe-area-inset-bottom)) max(var(--pad),env(safe-area-inset-left))}
+/* Break a run of text that can't fit, wherever it has to. One unbreakable
+   title (a file name, a link in a mail subject) made the page 676px wide, so
+   a phone scrolled sideways, or zoomed out until everything was tiny.
+   word-break:break-word is the older spelling, for Safari before 15.4. */
+body{word-break:break-word;overflow-wrap:anywhere}
+.wrap{max-width:1180px;margin:0 auto}
+a{color:inherit;text-decoration:none}
+button{font:inherit}
+a:focus-visible,button:focus-visible{outline:2px solid var(--live);outline-offset:3px;
+                                     border-radius:6px}
+.n{font-variant-numeric:tabular-nums}
+
+/* motion: one orchestrated load, nothing else */
+@keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+@keyframes glow{0%,100%{opacity:1}50%{opacity:.35}}
+.rv{animation:rise .44s cubic-bezier(.22,.72,.28,1) both}
+.d1{animation-delay:.06s}.d2{animation-delay:.12s}.d3{animation-delay:.18s}
+.d4{animation-delay:.24s}.d5{animation-delay:.30s}
+
+/* --- top bar --- */
+.bar{display:flex;justify-content:space-between;align-items:center;gap:14px;
+     padding:16px 0 14px}
+.brand{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:600;
+       letter-spacing:-.01em}
+.pip{width:9px;height:9px;border-radius:50%;background:var(--live);flex:none;
+     animation:glow 3.4s ease-in-out infinite}
+.stamp{font-size:14px;color:var(--mut);white-space:nowrap}
+.stamp b{color:var(--ink2);font-weight:600}
+.stamp .ds{display:none}
+
+/* --- hero: the next thing --- */
+.hero{background:var(--card);border-radius:var(--r);padding:22px 24px 20px;
+      box-shadow:var(--shadow)}
+.hero .k{font-size:13px;color:var(--live);font-weight:600;letter-spacing:.01em}
+.hero .row{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-top:7px}
+.hero .code{font-size:36px;font-weight:700;letter-spacing:-.035em;line-height:1.02}
+.hero .cd{margin-left:auto;font-size:17px;font-weight:600;color:var(--live);
+          background:var(--live-bg);padding:5px 12px;border-radius:99px;white-space:nowrap}
+.hero .ttl{font-size:16px;color:var(--ink2);margin-top:5px}
+.hero .meta{font-size:15px;color:var(--mut);margin-top:9px}
+.hero.idle .code{font-size:22px;font-weight:600;color:var(--ink2);letter-spacing:-.02em}
+.prog{height:4px;background:var(--hair);border-radius:99px;margin-top:18px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--live);border-radius:99px}
+
+/* --- day chips --- */
+.days{display:flex;gap:8px;margin:20px 0 4px;overflow-x:auto;padding-bottom:4px;
+      scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+/* Shared widths, so a phone shows the whole week; below ~360px the row scrolls. */
+.chip{flex:1 1 0;min-width:40px;background:var(--card);border:1px solid var(--line);
+      border-radius:var(--r2);padding:9px 6px 8px;text-align:center}
+.chip .w{font-size:11px;color:var(--mut);letter-spacing:.02em}
+.chip .n{display:block;font-size:19px;font-weight:600;margin-top:1px;letter-spacing:-.02em}
+.chip .ld{display:flex;gap:3px;justify-content:center;margin-top:6px;height:4px}
+.chip .ld i{width:4px;height:4px;border-radius:50%;background:var(--mut);opacity:.42}
+.chip.today{background:var(--ink);border-color:var(--ink)}
+.chip.today .w,.chip.today .n{color:var(--card)}
+.chip.today .ld i{background:var(--card)}
+.chip.off{opacity:.5}
+.chip.focus{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.chip.today.focus{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--ink)}
+.chip:hover{border-color:var(--ink2)}
+.chip.today:hover{border-color:var(--ink)}
+
+/* --- cards --- */
+/* minmax(0,1fr), not 1fr: a 1fr track never shrinks below its widest child,
+   which pushed the phone layout to 499px and made the page scroll sideways. */
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:16px}
+.cols .main{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);
+      padding:20px var(--pad2,22px);scroll-margin-top:12px}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:12px;
+    margin-bottom:14px}
+.ch h2{font-size:17px;font-weight:650;letter-spacing:-.015em}
+.ch .sub{font-size:13px;color:var(--mut)}
+.ch.dy,.dsub{display:none}
+.dsub{font-size:13px;color:var(--mut);margin:-9px 0 12px}
+.nav{display:flex;gap:6px;align-items:center}
+.nav a{border:1px solid var(--line);border-radius:8px;min-width:32px;height:32px;
+       display:inline-flex;align-items:center;justify-content:center;color:var(--ink2);
+       font-size:14px;padding:0 10px}
+.nav a:hover{border-color:var(--ink2)}
+.nav a.on{background:var(--ink);border-color:var(--ink);color:var(--card);font-weight:600}
+
+/* --- timetable grid --- */
+.tt{border:1px solid var(--line);border-radius:var(--r2);overflow:hidden}
+.tth{display:grid;grid-template-columns:42px repeat(5,1fr);background:var(--sunk);
+     border-bottom:1px solid var(--line)}
+.tth div{padding:9px 4px;font-size:12px;text-align:center;color:var(--mut)}
+.tth div b{display:block;font-size:15px;font-weight:600;color:var(--ink2);
+           letter-spacing:-.02em;margin-top:1px}
+.tth div.t0{background:var(--ink)}
+.tth div.t0,.tth div.t0 b{color:var(--card)}
+.ttg{display:grid;grid-template-columns:42px repeat(5,1fr);position:relative}
+.hr{grid-column:1;font-size:11px;color:var(--mut);text-align:right;padding:1px 7px 0 0;
+    border-top:1px solid var(--hair)}
+.cl{border-top:1px solid var(--hair);border-left:1px solid var(--hair)}
+.blk{margin:2px 3px;border-radius:8px;padding:6px 8px;overflow:hidden;min-width:0;
+     border-left:3px solid currentColor;background:var(--bl,var(--sunk))}
+.blk .c{font-size:13px;font-weight:650;letter-spacing:-.015em;white-space:nowrap;
+        overflow:hidden;text-overflow:ellipsis}
+.blk .r{font-size:11px;color:var(--ink2);opacity:.8;white-space:nowrap;overflow:hidden;
+        text-overflow:ellipsis;margin-top:1px}
+.blk.gone{opacity:.42}
+.nb{grid-column:2/7;height:0;border-top:2px solid var(--late);z-index:4;position:relative}
+.nb span{position:absolute;left:-38px;top:-8px;font-size:10px;color:var(--late);
+         background:var(--card);padding:0 3px;font-weight:600}
+
+/* --- one day's classes (the phone's form of the timetable) --- */
+.dl{display:none}
+.ev{display:grid;grid-template-columns:60px minmax(0,1fr);gap:12px;padding:12px 0;
+    border-bottom:1px solid var(--hair)}
+.ev:first-child{padding-top:2px}
+.ev:last-child{border-bottom:0;padding-bottom:0}
+.ev .t{font-size:15px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}
+.ev .t small{display:block;font-size:12px;color:var(--mut);font-weight:400;
+             white-space:nowrap;margin-top:2px}
+.ev .b{border-left:3px solid currentColor;padding-left:12px}
+.ev .c{font-size:17px;font-weight:650;letter-spacing:-.015em;color:var(--ink)}
+.ev .c em{font-style:normal;font-size:12px;font-weight:650;color:var(--live);
+          background:var(--live-bg);padding:2px 8px;border-radius:99px;margin-left:8px;
+          vertical-align:2px;letter-spacing:0}
+.ev .r{font-size:14px;color:var(--ink2);margin-top:1px}
+.ev .i{font-size:13px;color:var(--mut);margin-top:1px}
+.ev .p{margin-top:5px;font-size:14px}
+.ev .p a{color:var(--live);font-weight:500;border-bottom:1px solid currentColor}
+.ev.gone{opacity:.45}
+
+/* --- work --- */
+.grp{font-size:13px;font-weight:600;color:var(--mut);padding:16px 0 7px}
+.grp:first-child{padding-top:0}
+.grp.late{color:var(--late)}
+.it{display:grid;grid-template-columns:minmax(0,1fr) 38px;gap:12px;align-items:center;
+    padding:11px 0;border-bottom:1px solid var(--hair)}
+.it:last-child{border-bottom:0}
+.it .w{font-size:15.5px;line-height:1.35}
+.it .kd{color:var(--mut);font-size:13px}
+.it .q{color:var(--ink2);font-size:13px;font-style:italic;margin-top:4px;line-height:1.35}
+.it .m{color:var(--mut);font-size:13px;margin-top:4px;display:flex;gap:8px;
+       align-items:center;flex-wrap:wrap}
+/* A tag rather than a trailing "· quiz": wrapped under a long title, the dot
+   was left at the start of a line of its own. */
+.it .m .kd{font-size:12px;color:var(--ink2);background:var(--hair);border-radius:5px;
+           padding:0 6px;line-height:18px}
+.it .m .kd.wait{color:var(--due);background:none;padding:0;font-weight:600}
+.it .at{font-variant-numeric:tabular-nums}
+.it.soon .at{color:var(--due);font-weight:600}
+.it.late .at{color:var(--late);font-weight:600}
+.tick{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);
+      background:var(--card);color:var(--mut);font-size:15px;line-height:1;cursor:pointer;
+      transition:transform .12s ease,border-color .12s ease,color .12s ease}
+.tick:hover{color:var(--live);border-color:var(--live)}
+.tick:active{transform:scale(.9)}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex:none}
+.done .w{text-decoration:line-through;text-decoration-thickness:1px;color:var(--mut)}
+
+.li{padding:11px 0;border-bottom:1px solid var(--hair)}
+.li:last-child{border-bottom:0}
+.li .h{font-size:15px;line-height:1.4}
+.li .m{color:var(--mut);font-size:13px;margin-top:3px;display:flex;gap:4px 7px;align-items:center;
+       flex-wrap:wrap}
+.li .m .at{white-space:nowrap}
+.li.unread .h{font-weight:650}
+.li.read{opacity:.62}
+.gr{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;
+    border-bottom:1px solid var(--hair)}
+.gr:last-child{border-bottom:0}
+.gr .v{font-size:17px;font-weight:650;font-variant-numeric:tabular-nums}
+.gr .g{color:var(--mut);font-size:13px;margin-left:5px;font-weight:400}
+.empty{color:var(--mut);font-size:15px;padding:6px 0 2px}
+.more{color:var(--mut);font-size:13.5px;padding:14px 0 2px}
+/* The delete sits before the tick, so every tick lines up at the right edge. */
+.it.local{grid-template-columns:minmax(0,1fr) 30px 38px;gap:8px}
+.del{width:28px;height:34px;border:0;background:none;color:var(--mut);font-size:16px;
+     cursor:pointer;border-radius:8px;line-height:1}
+.del:hover{color:var(--late)}
+/* 16px type in the inputs: under that, iOS zooms the page in on focus and
+   leaves it zoomed. */
+.addf{display:flex;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--hair)}
+.it + .addf{margin-top:0;border-top:0}
+.addf:first-child{margin-top:0;padding-top:0;border-top:0}
+.addf input[type=text]{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;
+     border:1px solid var(--line);border-radius:var(--r2);background:var(--sunk);color:var(--ink)}
+.addf input[type=date]{font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);
+     border-radius:var(--r2);background:var(--sunk);color:var(--ink);width:150px;min-width:0}
+.addf input:focus{outline:2px solid var(--live);outline-offset:1px;background:var(--card)}
+.addf button{font:inherit;font-size:15px;font-weight:600;padding:10px 16px;border:0;
+     border-radius:var(--r2);background:var(--ink);color:var(--card);cursor:pointer;
+     transition:transform .12s ease,opacity .12s ease}
+.addf button:hover{opacity:.9}
+.addf button:active{transform:scale(.97)}
+.leave{margin-top:9px;font-size:14px;color:var(--due);font-weight:600}
+.srcs{display:flex;gap:14px;flex-wrap:wrap}
+.srcs b{font-weight:400}
+.srcs .s{color:var(--mut)}
+.srcs .s.old{color:var(--due);font-weight:600}
+.note{border:1px solid var(--line);border-left:3px solid var(--due);border-radius:var(--r2);
+      padding:14px 16px;font-size:15px;line-height:1.55;background:var(--sunk)}
+.note code{background:var(--card);padding:2px 6px;border-radius:5px;font-size:13px;
+           border:1px solid var(--line)}
+.chg{background:var(--live-bg);border-radius:var(--r2);padding:12px 15px;margin-bottom:14px}
+.chg .r{padding:3px 0;font-size:14px;color:var(--ink2)}
+.chg .tg{color:var(--live);font-weight:650;margin-right:8px;font-size:13px}
+.chg .tg.mv{color:var(--due)}
+
+/* --- dining --- */
+.mn{margin:-4px 0 4px;flex-wrap:wrap}
+.st{padding:10px 0;border-bottom:1px solid var(--hair)}
+.st:last-child{border-bottom:0}
+.st .sn{font-size:13px;font-weight:600;color:var(--mut)}
+.st .sd{font-size:15px;line-height:1.45;margin-top:2px}
+.st .x{color:var(--mut)}
+.mk{font-style:normal;font-size:11px;font-weight:650;color:var(--mut);margin-left:4px}
+.mf .mk{margin:0}
+.mf + .mf{padding-top:4px}
+.mf a{border-bottom:1px solid currentColor}
+
+/* --- term progress --- */
+.term{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);
+      padding:18px 22px;margin-top:16px}
+.term .top{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;
+           gap:3px 14px;font-size:13px;color:var(--mut);margin-bottom:11px}
+.term .top b{color:var(--ink);font-size:15px;font-weight:650;letter-spacing:-.01em}
+.tbar{display:flex;gap:2px;height:26px;align-items:flex-end}
+.tw{flex:1;background:var(--hair);border-radius:3px;height:9px;position:relative}
+.tw.p{background:var(--past)}
+.tw.c{background:var(--live);height:20px}
+.tw i{position:absolute;left:0;right:0;bottom:-15px;text-align:center;font-size:9px;
+      color:var(--mut);font-style:normal}
+.tw.c i{color:var(--live);font-weight:700}
+.term .lg{display:flex;gap:16px;font-size:12px;color:var(--mut);margin-top:22px}
+
+/* --- login --- */
+.gate{max-width:330px;margin:14vh auto 0}
+.gate .card{padding:28px 26px}
+.gate h1{font-size:25px;font-weight:700;letter-spacing:-.03em;display:flex;
+         align-items:center;gap:10px}
+.gate p{color:var(--mut);font-size:15px;margin:7px 0 20px}
+.gate input{width:100%;font:inherit;font-size:16px;padding:13px 14px;
+            border:1px solid var(--line);border-radius:var(--r2);background:var(--sunk);
+            color:var(--ink)}
+.gate input:focus{outline:2px solid var(--live);outline-offset:1px;background:var(--card)}
+.gate button{width:100%;margin-top:10px;font-size:16px;font-weight:650;padding:13px;
+             border:0;border-radius:var(--r2);background:var(--ink);color:var(--card);
+             cursor:pointer;transition:transform .12s ease,opacity .12s ease}
+.gate button:hover{opacity:.9}
+.gate button:active{transform:scale(.985)}
+.gate .err{color:var(--late);font-size:14.5px;margin-bottom:12px}
+
+footer a{border-bottom:1px solid currentColor}
+footer{color:var(--mut);font-size:12px;padding:22px 2px 0;display:flex;
+       justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+@media (max-width:860px){
+  .hero .code{font-size:30px}
+  .hero .cd{margin-left:0;font-size:15px}
+  .card{--pad2:17px}
+  .term{padding:16px 17px}
+  /* One column: the cards of both columns in one list, and what is already
+     finished at the bottom rather than above the calendar and mail. */
+  .cols .main,.cols .side{display:contents}
+  .cols .fin{order:1}
+}
+/* A phone. The week grid is unreadable at this width, so it becomes one day
+   at a time, picked with the chips. */
+@media (max-width:699px){
+  .tt,.ch.wk{display:none}
+  .dl{display:block}
+  .ch.dy{display:flex}
+  .dsub{display:block}
+  .stamp .dlong{display:none}
+  .stamp .ds{display:inline}
+  .days{gap:5px}
+  .chip{min-width:0;padding:8px 2px 7px}
+  .chip.pick{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+  .hero{padding:20px 20px 18px}
+  .tick{width:38px;height:38px}
+  .it{grid-template-columns:minmax(0,1fr) 40px}
+  .it.local{grid-template-columns:minmax(0,1fr) 32px 40px}
+  .del{width:32px;height:38px}
+  .addf{flex-wrap:wrap}
+  .addf input[type=text]{flex:1 1 100%}
+  .addf input[type=date]{flex:1 1 auto;width:auto}
+}
+@media (min-width:861px){
+  :root{--pad:28px}
+  .cols{grid-template-columns:minmax(0,1fr) 336px;gap:18px;align-items:start}
+  .cols .side{display:flex;flex-direction:column;gap:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none !important;transition:none !important}
+}

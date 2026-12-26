@@ -1,0 +1,7 @@
+<script>(function(){var every=%d*1000,t0=Date.now(),away=location.search?600000:0;
+function busy(){var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;
+var f=document.querySelectorAll('input[type=text],input[type=date],input[type=password]');
+for(var i=0;i<f.length;i++)if(f[i].value)return true;return false}
+function tick(){var gone=Date.now()-t0;if(document.hidden||busy())return;
+if(away){if(gone>=away)location.replace('/')}else if(gone>=every)location.reload()}
+setInterval(tick,5000);document.addEventListener('visibilitychange',tick)})();</script>

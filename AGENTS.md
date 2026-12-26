@@ -9,14 +9,14 @@ A glanceable school board. See [README.md](README.md).
 
 ## Check before every push
 
-`./check.sh` (unit tests, plus `selftest.py` when a `schedule.json` exists) must pass. CI runs it on every PR.
+`./check.sh` (rustfmt, clippy with warnings as errors, tests) must pass. CI runs it on every PR.
 
 ## Rules
 
-- Standard library only: the board runs on an x86-64-v1 machine with 3.6 GB of RAM. No pip packages, no JS
+- The board runs on an old x86-64 machine with 3.6 GB of RAM: one binary for the baseline CPU, few dependencies, no JS
   framework, no webfonts.
 - Never bind `0.0.0.0`. Auth is decided by which socket accepted the connection, never by a forwarded header.
-- Every time is computed in the configured campus timezone (`config.timezone_name`), never the host clock's.
+- Every time is computed in the configured campus timezone (`Config::tz`), never the host clock's.
 - An arrival time is not a deadline: announcements and mail never count as due work.
 - A failing source (Canvas, mail, dining, a course site) loses its card, never the page.
 - Real mail, tokens and schedules never go into the repo or test fixtures; tests use invented data.
