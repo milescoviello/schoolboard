@@ -8,7 +8,7 @@ use crate::render::{self, Colours, Parts, View};
 use crate::store::Store;
 use crate::timetable::Schedule;
 use crate::util::{iso_seconds, now_iso, parse_utc, Local};
-use crate::{dining, lectures, status};
+use crate::{desk, dining, lectures, status};
 
 pub struct Board {
     pub config: Config,
@@ -43,7 +43,7 @@ impl Board {
             grades: render::grades(&store.meta::<Vec<Value>>("grades").unwrap_or_default(), &colours),
             sources: render::sources(&status::sources(config, &store)),
             workload: store.workload(now.timezone())?,
-            ..Parts::default()
+            desk: desk::summary(config, now).map(|desk| render::desk(&desk, now)).unwrap_or_default(),
         };
         Ok(render::page(&self.schedule, config, now, view, &parts, public))
     }

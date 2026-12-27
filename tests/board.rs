@@ -1,10 +1,13 @@
+use std::fs::File;
 use std::io::{Read, Write};
 use std::net::TcpStream;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::Duration;
 
-use chrono::{TimeDelta, Utc};
+use chrono::{DateTime, TimeDelta, Utc};
+use flate2::write::GzEncoder;
+use flate2::Compression;
 use schoolboard::auth::hash_password;
 use schoolboard::store::{Item, Store};
 use schoolboard::util::iso;
@@ -18,14 +21,31 @@ fn folder() -> PathBuf {
     std::fs::create_dir_all(folder.join("pod")).unwrap();
     std::fs::copy(concat!(env!("CARGO_MANIFEST_DIR"), "/schedule.example.json"), folder.join("schedule.json")).unwrap();
     std::fs::write(folder.join("pod/a.m4a"), "0123456789").unwrap();
+    invented_desk(&folder.join("radar"));
     let config = serde_json::json!({
         "public_port": PUBLIC, "bind_tailnet": false, "notify": {"enabled": false},
         "scribe_pod": folder.join("pod"), "scribe_index": folder.join("none.json"),
+        "desk": {"log_dir": folder.join("radar"), "since": 1789400000},
         "auth": {"password_hash": hash_password("correct horse").unwrap()},
     });
     std::fs::write(folder.join("config.json"), config.to_string()).unwrap();
     std::env::set_var("SCHOOLBOARD_DIR", &folder);
     folder
+}
+
+fn invented_desk(folder: &Path) {
+    let change = |time: &str, zone: &str, present: &str| {
+        let at = DateTime::parse_from_rfc3339(&format!("2026-09-{time}:00-07:00")).unwrap().timestamp();
+        format!("{{\"t\": {at}, \"zone\": \"{zone}\", \"present\": {present}}}\n")
+    };
+    std::fs::create_dir_all(folder).unwrap();
+    let monday = change("14T09:00", "room", "true") + &change("14T23:30", "desk", "true");
+    let mut packed = GzEncoder::new(File::create(folder.join("rec-20260914.jsonl.gz")).unwrap(), Compression::fast());
+    packed.write_all(monday.as_bytes()).unwrap();
+    packed.finish().unwrap();
+    let tuesday = [("15T00:45", "false"), ("15T13:00", "true"), ("15T13:20", "null")];
+    let tuesday: String = tuesday.iter().map(|(time, present)| change(time, "desk", present)).collect();
+    std::fs::write(folder.join("rec-20260915.jsonl"), tuesday + "{\"t\": 1, \"zone\": \"de").unwrap();
 }
 
 fn invented_work() {
@@ -70,6 +90,13 @@ fn the_board_end_to_end() {
 
     let sweep = Command::new(env!("CARGO_BIN_EXE_schoolboard")).arg("selftest").output().unwrap();
     assert!(sweep.status.success(), "{}", String::from_utf8_lossy(&sweep.stderr));
+
+    let page =
+        Command::new(env!("CARGO_BIN_EXE_schoolboard")).args(["page", "--at", "2026-09-16T12:00"]).output().unwrap();
+    let page = String::from_utf8(page.stdout).unwrap();
+    for shown in ["this week 1h 35m", r#"<div class="v">30m</div>"#, r#"<div class="v">1h 05m</div>"#] {
+        assert!(page.contains(shown), "no {shown}");
+    }
 
     std::thread::spawn(|| schoolboard::server::serve(None, Some(TRUSTED)));
     let page = ask(TRUSTED, "GET", "/?day=2026-09-16", "");

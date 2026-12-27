@@ -5,6 +5,7 @@ use chrono::{DateTime, Datelike, Days, NaiveTime, TimeDelta, Timelike, Utc};
 use rusqlite::{params, OptionalExtension};
 
 use crate::config::{Config, Notify};
+use crate::desk;
 use crate::lectures::{self, Lecture, Links};
 use crate::status;
 use crate::store::{Item, Store};
@@ -180,7 +181,7 @@ fn messages(store: &Store, schedule: &Schedule, config: &Config, now: &Local) ->
         out.push(Message { key: format!("stale:{}:{day}", source.name), text, even_at_night: true });
     }
     if today.weekday() == chrono::Weekday::Sun && settings.weekly_hour.is_some_and(|hour| now.hour() >= hour) {
-        let text = weekly(schedule, &work, &taught, &links, now)?;
+        let text = weekly(config, schedule, &work, &taught, &links, now)?;
         out.push(Message { key: format!("weekly:{today}"), text, even_at_night: false });
     }
     if settings.digest_hour.is_some_and(|hour| now.hour() >= hour) {
@@ -190,7 +191,14 @@ fn messages(store: &Store, schedule: &Schedule, config: &Config, now: &Local) ->
     Ok(out)
 }
 
-fn weekly(schedule: &Schedule, work: &[Item], taught: &[Lecture], links: &Links, now: &Local) -> Result<String> {
+fn weekly(
+    config: &Config,
+    schedule: &Schedule,
+    work: &[Item],
+    taught: &[Lecture],
+    links: &Links,
+    now: &Local,
+) -> Result<String> {
     let (today, tz) = (now.date_naive(), now.timezone());
     let mut out = format!("<b>Week of {}</b>", (today + Days::new(1)).format("%-d %B"));
     for day in (1..=5).map(|n| today + Days::new(n)) {
@@ -223,6 +231,11 @@ fn weekly(schedule: &Schedule, work: &[Item], taught: &[Lecture], links: &Links,
         let which = lecture.lecture.map(|n| format!(" Lec {n}")).unwrap_or_default();
         let topic = if lecture.topic.is_empty() { "recorded, no notes yet" } else { &lecture.topic };
         write!(out, "\n  {} {}{which} &mdash; {}", lecture.date.format("%a"), esc(&lecture.course), esc(topic))?;
+    }
+    if let Some(desk) = desk::summary(config, now).filter(|desk| desk.total >= 60.0) {
+        let most = desk.week.iter().rev().max_by(|a, b| a.1.total_cmp(&b.1));
+        let most = most.map(|(day, seconds)| format!("  (most on {}, {})", day.format("%a"), desk::hours(*seconds)));
+        write!(out, "\n\n<b>At the desk this week:</b> {}{}", desk::hours(desk.total), most.unwrap_or_default())?;
     }
     Ok(out)
 }

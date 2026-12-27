@@ -37,6 +37,7 @@ Two files, neither committed:
 | `course_sites` | `[{"course": "CS 1000", "url": ...}]`, public course pages for prep material | empty |
 | `dining.site_id`, `dining.location_id`, `dining.name`, `dining.url` | a Dine On Campus hall | `location_id` is empty |
 | `ics_feeds` | published calendar `.ics` URLs | empty |
+| `desk.log_dir`, `desk.live_file`, `desk.since` | a presence radar's log folder, its current state, and the Unix time to count from; see below | `log_dir` is empty |
 | `notify.telegram_env` | KEY=value file with `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` | `notify.enabled` is false |
 | `timezone` | the campus timezone | empty = `schedule.json`'s, else UTC |
 
@@ -55,6 +56,10 @@ Two files, neither committed:
 **Dining** is the JSON behind a Dine On Campus page, which needs no login. It lists each day's meals but no meal
 times, only opening hours, so when the board moves from breakfast to lunch to dinner is `dining.meal_from`: a guess,
 never shown as the hall's time.
+
+**Desk time** comes from a presence radar's daily logs, `rec-YYYYMMDD.jsonl` or `.jsonl.gz`. Only the lines where a zone
+changes count: `{"t": 1790000000.0, "zone": "desk", "present": true}`. The live file says who is there now
+(`{"ts": ..., "zones": {"desk": {"present": true}}}`); when it is stale, a session that is still open ends with it.
 
 **Mail** comes from Microsoft Graph, but the OAuth credentials stay on another host: a Graph refresh token rotates on
 every refresh, so two clients sharing one invalidate each other. That host runs `schoolboard-mail-push`, which exports
