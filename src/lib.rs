@@ -3,6 +3,7 @@ pub mod board;
 pub mod canvas;
 pub mod config;
 pub mod coursesite;
+pub mod desk;
 pub mod dining;
 pub mod http;
 pub mod ics;

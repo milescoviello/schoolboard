@@ -4,13 +4,14 @@ use chrono::{Datelike, Days, NaiveDate, TimeDelta, Timelike};
 use serde_json::Value;
 
 use crate::config::{Config, Dining};
+use crate::desk::Summary;
 use crate::dining::{self, Menus};
 use crate::lectures::{self, Links};
 use crate::status::Source;
 use crate::store::Item;
 use crate::timetable::{monday_of, Meeting, Schedule, Status};
 use crate::util::{alnum_upper, at_time, clock, esc, plural, re, short_number, Local};
-use crate::{coursesite, ics};
+use crate::{coursesite, desk, ics};
 
 const CSS: &str = include_str!("../assets/style.css");
 const DARK_CSS: &str = include_str!("../assets/dark.css");
@@ -584,6 +585,34 @@ pub fn meals(menus: &Menus, now: &Local, settings: &Dining, want: Option<&str>) 
     card(&(esc(&pick.meal.name) + &day), &body, &hall_hours(&pick, now), "", "meals")
 }
 
+pub fn desk(desk: &Summary, now: &Local) -> String {
+    let peak = desk.week.iter().map(|(_, seconds)| *seconds).fold(3600.0, f64::max);
+    let bar = |(day, seconds): &(NaiveDate, f64)| {
+        let height = (54.0 * seconds / peak).round_ties_even().max(2.0);
+        let (class, height) = match days_from(now, *day) {
+            0 => ("today", height),
+            1.. => ("later", 0.0),
+            _ => ("", height),
+        };
+        let time = if *seconds < 60.0 { String::new() } else { desk::hours(*seconds) };
+        format!(
+            r#"<div class="d {class}"><div class="v">{time}</div><div class="b"><i style="height:{height}px"></i></div><div class="w">{}</div></div>"#,
+            &day.format("%a").to_string()[..2]
+        )
+    };
+    let sitting = desk.sitting_for.map(|seconds| {
+        let time = desk::hours(seconds);
+        format!(r#"<div class="now"><span class="pip"></span>at the desk now &middot; {time} so far</div>"#)
+    });
+    let content = format!(
+        r#"<div class="dk"><div class="big">{}<small>today</small></div>{}<div class="dkw">{}</div></div>"#,
+        desk::hours(desk.today),
+        sitting.unwrap_or_default(),
+        desk.week.iter().map(bar).collect::<String>()
+    );
+    card("At the desk", &content, &format!("this week {}", desk::hours(desk.total)), "", "")
+}
+
 pub fn announcements(rows: &[Item], now: &Local) -> String {
     let row = |item: &Item| {
         format!(
@@ -735,7 +764,6 @@ pub fn card(heading: &str, content: &str, sub: &str, class: &str, id: &str) -> S
     format!(r#"<section class="card {class}"{id}><div class="ch"><h2>{heading}</h2>{sub}</div>{content}</section>"#)
 }
 
-#[derive(Default)]
 pub struct Parts {
     pub tasks: String,
     pub changed: String,

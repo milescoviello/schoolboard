@@ -193,6 +193,19 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--live);outline-offse
 .gr .v{font-size:17px;font-weight:650;font-variant-numeric:tabular-nums}
 .gr .g{color:var(--mut);font-size:13px;margin-left:5px;font-weight:400}
 .empty{color:var(--mut);font-size:15px;padding:6px 0 2px}
+/* At the desk: today, then the week as seven quiet bars. Mint only for "now". */
+.dk .big{font-size:26px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.dk .big small{font-size:14px;font-weight:500;color:var(--mut);letter-spacing:0;margin-left:6px}
+.dk .now{font-size:13.5px;color:var(--live);margin-top:2px}
+.dk .now .pip{display:inline-block;width:8px;height:8px;vertical-align:0;margin-right:6px}
+.dkw{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:14px;align-items:end}
+.dkw .b{height:54px;display:flex;align-items:flex-end}
+.dkw .b i{display:block;width:100%;min-height:2px;border-radius:4px 4px 2px 2px;background:var(--past)}
+.dkw .d.today .b i{background:var(--ink2)}
+.dkw .d.later .b i{background:var(--hair)}
+.dkw .w{font-size:11.5px;color:var(--mut);text-align:center;margin-top:5px}
+.dkw .d.today .w{color:var(--ink);font-weight:600}
+.dkw .v{font-size:11px;color:var(--mut);text-align:center;font-variant-numeric:tabular-nums;min-height:14px}
 .more{color:var(--mut);font-size:13.5px;padding:14px 0 2px}
 /* The delete sits before the tick, so every tick lines up at the right edge. */
 .it.local{grid-template-columns:minmax(0,1fr) 30px 38px;gap:8px}

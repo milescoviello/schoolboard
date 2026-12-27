@@ -31,6 +31,7 @@ pub struct Config {
     pub dining: Dining,
     pub scribe_index: String,
     pub scribe_pod: String,
+    pub desk: Desk,
     pub ics_feeds: Vec<Feed>,
     pub notify: Notify,
 }
@@ -47,6 +48,14 @@ pub struct Auth {
 pub struct CanvasSettings {
     pub base_url: String,
     pub token: String,
+}
+
+#[derive(Deserialize, Clone, Default)]
+#[serde(default)]
+pub struct Desk {
+    pub log_dir: String,
+    pub live_file: String,
+    pub since: f64,
 }
 
 #[derive(Deserialize, Clone)]
@@ -107,6 +116,7 @@ impl Default for Config {
             dining: Dining::default(),
             scribe_index: "~/Notes/.scribe/index.json".into(),
             scribe_pod: "~/scribe-pod".into(),
+            desk: Desk::default(),
             ics_feeds: vec![],
             notify: Notify::default(),
         }
